@@ -1,0 +1,156 @@
+openapi: 3.0.0
+
+info:
+  title: HairBook API
+  description: API para la gestión de citas en una peluquería. Permite consultar horarios, crear citas, consultarlas y actualizar su estado.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8001
+
+paths:
+
+  /:
+    get:
+      summary: Verificar estado de la API
+      responses:
+        "200":
+          description: API funcionando
+          content:
+            application/json:
+              example:
+                mensaje: API funcionando
+
+  /horarios:
+    get:
+      summary: Obtener horarios disponibles
+      responses:
+        "200":
+          description: Lista de horarios disponibles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example:
+                - "10:00"
+                - "11:00"
+                - "12:00"
+
+  /citas:
+    post:
+      summary: Crear una nueva cita
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nombre
+                - hora
+              properties:
+                nombre:
+                  type: string
+                  example: "Emilio"
+                hora:
+                  type: string
+                  example: "10:00"
+      responses:
+        "200":
+          description: Cita creada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cita'
+        "400":
+          description: Error en los datos (hora inválida u ocupada)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /citas/{id}:
+    get:
+      summary: Obtener una cita por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cita encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cita'
+        "404":
+          description: Cita no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Actualizar estado de una cita
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - estado
+              properties:
+                estado:
+                  type: string
+                  example: "cancelada"
+      responses:
+        "200":
+          description: Estado actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cita'
+        "404":
+          description: Cita no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+
+  schemas:
+
+    Cita:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: "Emilio"
+        hora:
+          type: string
+          example: "10:00"
+        estado:
+          type: string
+          example: "activa"
+
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+          example: "Mensaje de error"
